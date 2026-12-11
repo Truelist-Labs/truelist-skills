@@ -132,7 +132,7 @@ To test code that calls Truelist (unit tests, CI, staging), validate test addres
 - No DNS lookup, SMTP connection or email ever happens.
 - They work in `verify_inline`, `verify_single_email`, batches (CSV or JSON rows) and the Truelist MCP tools.
 - They're free: 0 credits, even on an account with no credits left.
-- They're rate-limited separately from real validations.
+- They use the same rate limits as real validations, and lists must fit your plan's file-size limit.
 - Results show in validation history and exports like any other result.
 
 The enhanced columns are what you get with `validation_strategy=enhanced`. Only the `enhanced-*` domains change with it.

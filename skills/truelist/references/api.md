@@ -145,7 +145,7 @@ Standard validation costs 1 credit; `unknown` and `accept_all` results are free;
 
 Use these to test an integration without validating a real person's address. Any address at one of the domains below returns a fixed result. Any local part works (`jane@ok.truelist.io`, `ci-run-42@ok.truelist.io`); only the domain decides the result. It's an exact match, so subdomains aren't test addresses: `jane@foo.ok.truelist.io` is validated like any other address.
 
-No DNS lookup, SMTP connection or email ever happens. They work in `verify_inline`, `verify_single_email`, batches (CSV or JSON rows) and the MCP tools (which return `state` / `sub_state` instead of `email_state` / `email_sub_state`). They're free: 0 credits, even on an account with no credits left. They're rate-limited separately from real validations. Results show in validation history and exports like any other result.
+No DNS lookup, SMTP connection or email ever happens. They work in `verify_inline`, `verify_single_email`, batches (CSV or JSON rows) and the MCP tools (which return `state` / `sub_state` instead of `email_state` / `email_sub_state`). They're free: 0 credits, even on an account with no credits left. They're subject to the same rate limits as real validations (see the rate limit at the top of this file), and a list of test addresses must fit your plan's file-size limit. Results show in validation history and exports like any other result.
 
 The enhanced columns are what you get with `validation_strategy=enhanced`. Only the `enhanced-*` domains change with it.
 
