@@ -140,3 +140,47 @@ Some responses and docs show `accept_all` as a state; treat it the same as `risk
 ## Credits
 
 Standard validation costs 1 credit; `unknown` and `accept_all` results are free; `enhanced` costs 3 only when it resolves an otherwise uncertain result. The free plan includes 100 validations plus 10 enhanced credits and a smaller per-file row limit. Unlimited plans don't spend credits on standard validations.
+
+## Test addresses
+
+Use these to test an integration without validating a real person's address. Any address at one of the domains below returns a fixed result. Any local part works (`jane@ok.truelist.io`, `ci-run-42@ok.truelist.io`); only the domain decides the result. It's an exact match, so subdomains aren't test addresses: `jane@foo.ok.truelist.io` is validated like any other address.
+
+No DNS lookup, SMTP connection or email ever happens. They work in `verify_inline`, `verify_single_email`, batches (CSV or JSON rows) and the MCP tools (which return `state` / `sub_state` instead of `email_state` / `email_sub_state`). They're free: 0 credits, even on an account with no credits left. They're rate-limited separately from real validations. Results show in validation history and exports like any other result.
+
+The enhanced columns are what you get with `validation_strategy=enhanced`. Only the `enhanced-*` domains change with it.
+
+| Domain | `email_state` | `email_sub_state` | `confidence` | Enhanced `email_state` | Enhanced `email_sub_state` | Enhanced `confidence` |
+|---|---|---|---|---|---|---|
+| `ok.truelist.io` | `ok` | `email_ok` | 100 | `ok` | `email_ok` | 100 |
+| `role.truelist.io` | `ok` | `is_role` | 100 | `ok` | `is_role` | 100 |
+| `accept-all.truelist.io` | `risky` | `accept_all` | `null` | `risky` | `accept_all` | `null` |
+| `disposable.truelist.io` | `risky` | `is_disposable` | 100 | `risky` | `is_disposable` | 100 |
+| `invalid.truelist.io` | `email_invalid` | `failed_no_mailbox` | 100 | `email_invalid` | `failed_no_mailbox` | 100 |
+| `invalid-smtp.truelist.io` | `email_invalid` | `failed_smtp_check` | 100 | `email_invalid` | `failed_smtp_check` | 100 |
+| `invalid-mx.truelist.io` | `email_invalid` | `failed_mx_check` | 100 | `email_invalid` | `failed_mx_check` | 100 |
+| `unknown.truelist.io` | `unknown` | `unknown_error` | `null` | `unknown` | `unknown_error` | `null` |
+| `greylisted.truelist.io` | `unknown` | `failed_greylisted` | `null` | `unknown` | `failed_greylisted` | `null` |
+| `timeout.truelist.io` | `unknown` | `timed_out` | `null` | `unknown` | `timed_out` | `null` |
+| `enhanced-ok.truelist.io` | `risky` | `accept_all` | `null` | `ok` | `email_ok` | 100 |
+| `enhanced-invalid.truelist.io` | `risky` | `accept_all` | `null` | `email_invalid` | `failed_no_mailbox` | 100 |
+| `enhanced-unresolved.truelist.io` | `risky` | `accept_all` | `null` | `risky` | `accept_all` | 25 |
+
+```bash
+curl -s -X POST "https://api.truelist.io/api/v1/verify_inline" \
+  -H "Authorization: Bearer $TRUELIST_API_KEY" \
+  -G --data-urlencode "email=jane@ok.truelist.io" \
+  | jq '.emails[] | {address, email_state, email_sub_state, confidence}'
+```
+
+```json
+{
+  "address": "jane@ok.truelist.io",
+  "email_state": "ok",
+  "email_sub_state": "email_ok",
+  "confidence": 100
+}
+```
+
+Add `-G --data-urlencode "validation_strategy=enhanced"` to see the enhanced column, e.g. with `jane@enhanced-ok.truelist.io`.
+
+Not covered: syntax errors and spam traps. For a syntax error, send a malformed address (`verify_inline` returns 422). There is no test domain for `failed_spam_trap`.
