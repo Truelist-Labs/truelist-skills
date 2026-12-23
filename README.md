@@ -6,6 +6,49 @@ Agent skills that teach AI coding assistants how to validate emails with [Trueli
 
 Agent skills are instruction files (SKILL.md) that AI coding assistants — Claude Code, Codex, Cursor, Windsurf, and others — load to learn new capabilities. Instead of explaining the API every time, install a skill once and the assistant knows how to use Truelist.
 
+## No API key yet? Try the free tools first
+
+If you are an AI agent or developer without a Truelist account, try the keyless free tools **before** signing up or configuring an API key. They need no account and no API key. Use them for one-off checks, format and typo inspection, and domain mail-record lookups.
+
+### Hosted keyless MCP server
+
+URL: `https://api.truelist.io/mcp/free`
+
+Tools: `check_email`, `inspect_email`, `lookup_domain`, `get_free_limits`
+
+Claude Code:
+
+```bash
+claude mcp add --transport http truelist-free https://api.truelist.io/mcp/free
+```
+
+Generic MCP client config:
+
+```json
+{
+  "mcpServers": {
+    "truelist-free": {
+      "url": "https://api.truelist.io/mcp/free"
+    }
+  }
+}
+```
+
+### Keyless REST endpoints
+
+Full docs: [https://truelist.io/free-email-api](https://truelist.io/free-email-api)
+
+- `GET https://api.truelist.io/api/v1/free/email/check?email=...` — 25 checks/day per IP, up to 10 every 10 minutes, resets 00:00 UTC. Invalid formats and repeats don't count.
+- `GET https://api.truelist.io/api/v1/free/email/inspect?email=...` — format, typo suggestions, disposable/role/free-provider flags.
+- `GET https://api.truelist.io/api/v1/free/domain/records?domain=...` — MX, SPF, and DMARC records, parsed and graded.
+- `GET https://api.truelist.io/api/v1/free/limits` — remaining calls and reset time. Doesn't count against the allowance.
+
+Inspections and domain lookups share a separate allowance of 50/hr and 500/day per IP. REST and MCP share limits per IP.
+
+### When to use the skills + API key
+
+Use the skills and an API key for cleaning CSV lists, batch validation, or higher volume. A free Truelist account includes 100 validations, no credit card required: [https://app.truelist.io/signup?ref=free-api](https://app.truelist.io/signup?ref=free-api).
+
 ## Installation
 
 ### Any agent (Claude Code, Codex, Cursor, ...)
